@@ -1,0 +1,97 @@
+{
+ "generated_at": "2026-12-10T00:00:00+00:00",
+ "source": "Manual review (no LegiScan API key yet); same filter as scripts/check_legislation.py",
+ "filter": "on the floor or passed (passed a chamber, or reported out of committee)",
+ "total_tracked": 8,
+ "changed": [
+  {
+   "state": "DE",
+   "number": "HB 380",
+   "title": "Amends the Delaware Personal Data Privacy Act (thresholds, sensitive health data, sale limits, third-party contracts)",
+   "status_label": "Passed / Signed",
+   "last_action_date": "2026-09-02",
+   "last_action": "Signed by the governor; effective Jan 1, 2027",
+   "url": "https://fpf.org/blog/updating-the-delaware-personal-data-privacy-act-the-first-state-becomes-the-latest-to-get-a-privacy-refresh/",
+   "legiscan_url": "https://fpf.org/blog/updating-the-delaware-personal-data-privacy-act-the-first-state-becomes-the-latest-to-get-a-privacy-refresh/",
+   "on_floor": true
+  },
+  {
+   "state": "NY",
+   "number": "S9269 / A10357",
+   "title": "New York Health Information Privacy Act (revised)",
+   "status_label": "Enrolled",
+   "last_action_date": "2026-06",
+   "last_action": "Passed both houses; not yet delivered to the governor (lobbying continued through Nov 30, 2026)",
+   "url": "https://www.nysenate.gov/legislation/bills/2025/S9269",
+   "legiscan_url": "https://www.nysenate.gov/legislation/bills/2025/S9269",
+   "on_floor": true
+  },
+  {
+   "state": "MA",
+   "number": "S.2619 / H.5479",
+   "title": "Massachusetts Consumer Data Privacy Act",
+   "status_label": "Passed both chambers (different versions)",
+   "last_action_date": "2026-06-17",
+   "last_action": "House insisted on its amendment; conference committee appointed",
+   "url": "https://malegislature.gov/bills/194/s2619",
+   "legiscan_url": "https://malegislature.gov/bills/194/s2619",
+   "on_floor": true
+  },
+  {
+   "state": "IL",
+   "number": "SB 340",
+   "title": "Illinois Consumer Data Privacy Act",
+   "status_label": "Passed one chamber",
+   "last_action_date": "2026-05-31",
+   "last_action": "Passed Senate 54-3 on May 21; re-referred to House Rules Committee (stalled)",
+   "url": "https://legiscan.com/IL/bill/SB0340/2025",
+   "legiscan_url": "https://legiscan.com/IL/bill/SB0340/2025",
+   "on_floor": true
+  },
+  {
+   "state": "PA",
+   "number": "HB 78",
+   "title": "Consumer Data Privacy Act",
+   "status_label": "Passed one chamber",
+   "last_action_date": "2025-10-01",
+   "last_action": "Passed House; awaiting Senate action",
+   "url": "https://www.ailawsbystate.com/law/PA/hb78-providing-for-consumer-data-privacy-for-duties-of-controllers-and-for",
+   "legiscan_url": "https://www.ailawsbystate.com/law/PA/hb78-providing-for-consumer-data-privacy-for-duties-of-controllers-and-for",
+   "on_floor": true
+  },
+  {
+   "state": "MI",
+   "number": "SB 359",
+   "title": "Personal Data Privacy Act",
+   "status_label": "Reported out of committee (on the floor)",
+   "last_action_date": "2025-06-12",
+   "last_action": "Reported 5-3; referred to Senate Committee of the Whole",
+   "url": "https://legislature.mi.gov/documents/2025-2026/billanalysis/Senate/htm/2025-SFA-0359-G.htm",
+   "legiscan_url": "https://legislature.mi.gov/documents/2025-2026/billanalysis/Senate/htm/2025-SFA-0359-G.htm",
+   "on_floor": true
+  },
+  {
+   "state": "CA",
+   "number": "AB 2448",
+   "title": "CMIA: segregate sensitive-service medical records (EHR rule; no tracking impact)",
+   "status_label": "Passed / Signed",
+   "last_action_date": "2026-09-27",
+   "last_action": "Chaptered (Ch. 607); effective Jan 1, 2027",
+   "url": "https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202520260AB2448",
+   "legiscan_url": "https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202520260AB2448",
+   "on_floor": true
+  },
+  {
+   "state": "IL",
+   "number": "HB 5295",
+   "title": "Reproductive Health Records Privacy Act (EHR rule; no tracking impact)",
+   "status_label": "Passed / Signed",
+   "last_action_date": "2026-06-24",
+   "last_action": "Signed by the governor; effective Jul 1, 2027",
+   "url": "https://gov-pritzker-newsroom.prezly.com/gov-pritzker-signs-reproductive-health-records-privacy-act",
+   "legiscan_url": "https://gov-pritzker-newsroom.prezly.com/gov-pritzker-signs-reproductive-health-records-privacy-act",
+   "on_floor": true
+  }
+ ],
+ "bills": {}
+}
