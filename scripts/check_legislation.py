@@ -10,7 +10,10 @@ tracking, compares them with the previous run, and writes:
 
 Only bills that are on the floor or further are reported: passed at least one
 chamber (LegiScan status 2-5), or reported favorably out of committee (LegiScan
-progress event 10). Introduced bills sitting in committee are ignored.
+progress event 10). Introduced bills sitting in committee are ignored, and so are
+bills that had not passed both chambers when their session adjourned (sine die).
+Bills already on the floor are re-checked every run, since a session can end
+without the bill itself changing.
 
 If no such bill is new or changed, nothing is written and the workflow opens no
 pull request.
@@ -28,6 +31,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import time
 from datetime import datetime, timezone
@@ -55,6 +59,17 @@ QUERIES = [
     '"precise geolocation" AND sale',
 ]
 MAX_PAGES_PER_QUERY = 3
+
+# LegiScan full-text search matches loosely (a hotel-tax bill can mention "personal data").
+# Keep a hit only if its TITLE names one of these topics, and skip federal bills and
+# resolutions. Filtering on the search result saves a getBill call per dropped bill.
+TITLE_TOPICS = re.compile(
+    r"privacy|personal (data|information)|consumer (data|health)|health (data|information|record)"
+    r"|medical (information|record)|sensitive (data|information)|geoloc|geofenc|location data"
+    r"|tracking|pixel|data broker|biometric|genetic|reproductive health|data protection|surveillance|cookie",
+    re.I,
+)
+RESOLUTION_NUMBER = re.compile(r"^(?:[HSAL]|P)?[JC]?R\s*\d", re.I)   # HR, SR, HJR, SCR, PR, LR ...
 MIN_RELEVANCE = 60          # LegiScan relevance score, 0-100
 MAX_DETAIL_CALLS = 500      # cap getBill calls per run (free tier: 30,000/month)
 
@@ -90,6 +105,15 @@ def call(op: str, key: str, **params) -> dict:
     raise LegiScanError(f"{op} failed")
 
 
+def is_candidate(row: dict) -> bool:
+    """State bill (not a resolution) whose title is about privacy or health data."""
+    if row.get("state") == "US":
+        return False
+    if RESOLUTION_NUMBER.match(str(row.get("bill_number", "")).strip()):
+        return False
+    return bool(TITLE_TOPICS.search(row.get("title", "") or ""))
+
+
 def search_all(key: str) -> dict[int, dict]:
     """bill_id -> search hit (title, state, number, change_hash, last action...)."""
     hits: dict[int, dict] = {}
@@ -100,6 +124,8 @@ def search_all(key: str) -> dict[int, dict]:
             rows = [v for k, v in res.items() if k != "summary"]
             for row in rows:
                 if int(row.get("relevance", 0)) < MIN_RELEVANCE:
+                    continue
+                if not is_candidate(row):
                     continue
                 bid = int(row["bill_id"])
                 prev = hits.get(bid)
@@ -139,6 +165,10 @@ def enrich(key: str, bill: dict) -> dict:
     label = STATUS.get(status, str(status))
     if status == 1 and reported:
         label = "Reported out of committee (on the floor)"
+    session = b.get("session") or {}
+    if int(session.get("sine_die", 0) or 0) == 1 and status in (1, 2):
+        on_floor = False                     # died when the session adjourned
+        label += " — died at session end"
     bill.update({
         "status": status,
         "status_label": label,
@@ -238,20 +268,30 @@ def main() -> int:
     changed: list[dict] = []
     known: dict[int, dict] = {}     # bills whose floor status we know
     detail_calls = 0
-    for bid, hit in hits.items():
+    # Re-check bills already on the floor first, so the call cap never starves them.
+    order = sorted(hits.items(), key=lambda kv: not (previous.get(str(kv[0])) or {}).get("on_floor"))
+    for bid, hit in order:
         prev = previous.get(str(bid))
-        if prev and prev.get("change_hash") == hit["change_hash"] and "on_floor" in prev:
+        recheck = bool(prev and prev.get("on_floor") and prev.get("status") in (1, 2))
+        if prev and prev.get("change_hash") == hit["change_hash"] and "on_floor" in prev and not recheck:
             # unchanged: carry forward the detail we already have
             hit.update({k: prev[k] for k in ("status", "status_label", "status_date", "session",
                                              "legiscan_url", "on_floor") if k in prev})
             known[bid] = hit
             continue
         if detail_calls >= MAX_DETAIL_CALLS:
-            continue                # unknown status: retried next run
+            if prev and "on_floor" in prev:      # keep last known status; re-checked next run
+                hit.update({k: prev[k] for k in ("status", "status_label", "status_date", "session",
+                                                 "legiscan_url", "on_floor") if k in prev})
+                hit["change_hash"] = prev.get("change_hash")
+                known[bid] = hit
+            continue                # never seen: fetched next run
         enrich(key, hit)
         detail_calls += 1
         known[bid] = hit
-        # report floor-level bills, and tracked bills that just dropped off the floor (e.g. failed)
+        if recheck and prev.get("change_hash") == hit["change_hash"] and hit["on_floor"]:
+            continue                # re-checked, still alive, nothing new
+        # report floor-level bills, and tracked bills that just dropped off the floor (failed, died)
         if hit["on_floor"] or (prev and prev.get("on_floor")):
             changed.append(hit)
 
