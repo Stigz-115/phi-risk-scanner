@@ -10,7 +10,11 @@ read from it, so one edit updates everything.
    (`.github/workflows/legislation-watch.yml`) runs `scripts/check_legislation.py`.
 2. The script searches LegiScan across all 50 states + DC for health-data, consumer-privacy,
    geofencing, pixel/tracking and sensitive-data-sale bills, and compares them with last month.
-3. It opens a pull request titled *"Legislation watch: YYYY-MM state privacy review"* containing:
+   It keeps only bills that are **on the floor or further**: passed at least one chamber, or
+   reported favorably out of committee. Bills that were only introduced or are still in
+   committee are ignored, and the same rule applies to the `pending` entries in `state_laws.json`.
+3. If none of those bills is new or changed, the run ends there: no commit and no pull request.
+   Otherwise it opens a pull request titled *"Legislation watch: YYYY-MM state privacy review"* containing:
    - an updated `scanner/data/legislation_watch.json` (the app shows these bills in a
      "Legislation watch" panel on the State Privacy page), and
    - a table of new or changed bills, with **Action** flags on bills that were enrolled,

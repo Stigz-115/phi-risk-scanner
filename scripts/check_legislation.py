@@ -8,6 +8,13 @@ tracking, compares them with the previous run, and writes:
   * scanner/data/legislation_watch.json  — machine-readable snapshot (shown in the app)
   * a Markdown report (path given by --report) — used as the PR body
 
+Only bills that are on the floor or further are reported: passed at least one
+chamber (LegiScan status 2-5), or reported favorably out of committee (LegiScan
+progress event 10). Introduced bills sitting in committee are ignored.
+
+If no such bill is new or changed, nothing is written and the workflow opens no
+pull request.
+
 It never edits scanner/data/state_laws.json. A human reviews the PR, updates
 state_laws.json where a bill has actually changed the law, and bumps
 _meta.last_reviewed. See docs/LEGISLATION_UPDATES.md.
@@ -49,11 +56,13 @@ QUERIES = [
 ]
 MAX_PAGES_PER_QUERY = 3
 MIN_RELEVANCE = 60          # LegiScan relevance score, 0-100
-MAX_DETAIL_CALLS = 150      # cap getBill calls per run (free tier is ample)
+MAX_DETAIL_CALLS = 500      # cap getBill calls per run (free tier: 30,000/month)
 
 STATUS = {0: "Pre-filed", 1: "Introduced", 2: "Passed one chamber", 3: "Enrolled",
           4: "Passed / Signed", 5: "Vetoed", 6: "Failed"}
 HIGH_PRIORITY_STATUS = {3, 4, 5}
+FLOOR_STATUS = {2, 3, 4, 5}      # passed a chamber, enrolled, signed, or vetoed
+COMMITTEE_REPORT_PASS = 10       # LegiScan progress event: reported out of committee
 
 
 class LegiScanError(RuntimeError):
@@ -116,9 +125,16 @@ def search_all(key: str) -> dict[int, dict]:
 def enrich(key: str, bill: dict) -> dict:
     b = call("getBill", key, id=bill["bill_id"])["bill"]
     status = int(b.get("status", 0) or 0)
+    events = {int(e.get("event", 0) or 0) for e in b.get("progress") or []}
+    reported = COMMITTEE_REPORT_PASS in events
+    on_floor = status in FLOOR_STATUS or (status == 1 and reported)
+    label = STATUS.get(status, str(status))
+    if status == 1 and reported:
+        label = "Reported out of committee (on the floor)"
     bill.update({
         "status": status,
-        "status_label": STATUS.get(status, str(status)),
+        "status_label": label,
+        "on_floor": on_floor,
         "status_date": b.get("status_date", ""),
         "session": (b.get("session") or {}).get("session_name", ""),
         "url": b.get("state_link") or bill.get("url", ""),
@@ -149,7 +165,7 @@ def render_report(changed: list[dict], removed: int, total: int, state_laws: dic
     lines = [
         f"## Monthly legislation watch — {run_date}",
         "",
-        f"Tracking **{total}** relevant bills across all states. "
+        f"Tracking **{total}** relevant bills that are on the floor or have passed. "
         f"**{len(changed)}** are new or changed since the last run"
         + (f"; {removed} dropped out of search results." if removed else "."),
         f"State law data was last reviewed **{last_reviewed}**.",
@@ -187,6 +203,14 @@ def render_report(changed: list[dict], removed: int, total: int, state_laws: dic
     return "\n".join(lines)
 
 
+def _set_output(name: str, value: str) -> None:
+    """Expose a value to later GitHub Actions steps (no-op locally)."""
+    out = os.environ.get("GITHUB_OUTPUT")
+    if out:
+        with open(out, "a", encoding="utf-8") as f:
+            f.write(f"{name}={value}\n")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--report", default="legislation_report.md", help="Markdown report output path")
@@ -204,36 +228,52 @@ def main() -> int:
 
     hits = search_all(key)
     changed: list[dict] = []
+    known: dict[int, dict] = {}     # bills whose floor status we know
     detail_calls = 0
     for bid, hit in hits.items():
         prev = previous.get(str(bid))
-        if prev and prev.get("change_hash") == hit["change_hash"]:
+        if prev and prev.get("change_hash") == hit["change_hash"] and "on_floor" in prev:
             # unchanged: carry forward the detail we already have
-            hit.update({k: prev[k] for k in ("status", "status_label", "status_date", "session", "legiscan_url")
-                        if k in prev})
+            hit.update({k: prev[k] for k in ("status", "status_label", "status_date", "session",
+                                             "legiscan_url", "on_floor") if k in prev})
+            known[bid] = hit
             continue
-        if detail_calls < MAX_DETAIL_CALLS:
-            enrich(key, hit)
-            detail_calls += 1
-        changed.append(hit)
+        if detail_calls >= MAX_DETAIL_CALLS:
+            continue                # unknown status: retried next run
+        enrich(key, hit)
+        detail_calls += 1
+        known[bid] = hit
+        if hit["on_floor"]:
+            changed.append(hit)
+
+    floor_bills = {k: v for k, v in known.items() if v.get("on_floor")}
+    _set_output("changed", str(len(changed)))
+    if not changed:
+        print(f"No floor-level bill moved ({len(floor_bills)} tracked; {detail_calls} detail calls). "
+              "Nothing written.")
+        return 0
 
     changed.sort(key=lambda b: priority(b, state_laws))
-    removed = len(set(previous) - {str(b) for b in hits})
+    prev_floor = {k for k, v in previous.items() if v.get("on_floor")}
+    removed = len(prev_floor - {str(b) for b in floor_bills})
     now = datetime.now(timezone.utc)
 
     snapshot = {
         "generated_at": now.isoformat(timespec="seconds"),
         "source": "LegiScan API (getSearch / getBill)",
         "queries": QUERIES,
-        "total_tracked": len(hits),
+        "filter": "on the floor or passed (LegiScan status 2-5 or reported out of committee)",
+        "total_tracked": len(floor_bills),
         "changed": changed,
-        "bills": {str(k): v for k, v in sorted(hits.items())},
+        # every bill whose status we know, so unchanged ones are not re-fetched next run
+        "bills": {str(k): v for k, v in sorted(known.items())},
     }
     WATCH_PATH.write_text(json.dumps(snapshot, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    report = render_report(changed, removed, len(hits), state_laws, last_reviewed, now.strftime("%B %Y"))
+    report = render_report(changed, removed, len(floor_bills), state_laws, last_reviewed, now.strftime("%B %Y"))
     Path(args.report).write_text(report, encoding="utf-8")
-    print(f"Tracked {len(hits)} bills; {len(changed)} new/changed; {detail_calls} detail calls.")
+    print(f"Tracked {len(floor_bills)} floor-level bills; {len(changed)} new/changed; "
+          f"{detail_calls} detail calls.")
     return 0
 
 
