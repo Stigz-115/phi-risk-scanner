@@ -14,7 +14,7 @@
   "\"precise geolocation\" AND sale"
  ],
  "filter": "on the floor or passed (LegiScan status 2-5 or reported out of committee)",
- "total_tracked": 58,
+ "total_tracked": 52,
  "changed": [
   {
    "bill_id": 2124192,
@@ -118,86 +118,6 @@
    "status_date": "2026-12-08",
    "session": "2025-2026 General Assembly",
    "legiscan_url": "https://legiscan.com/NY/bill/S09269/2025"
-  },
-  {
-   "bill_id": 2046392,
-   "state": "IL",
-   "number": "SB2713",
-   "title": "HEALTH CARE VIOLENCE PREVENT",
-   "change_hash": "2f4eb27fbcaf5a1a243a4a30e2091cc8",
-   "last_action": "Public Act . . . . . . . . . 104-0526",
-   "last_action_date": "2026-06-26",
-   "url": "https://www.ilga.gov/Legislation/BillStatus?DocNum=2713&GAID=18&DocTypeID=SB&LegId=164256&SessionID=114",
-   "relevance": 96,
-   "queries": [
-    "\"health data\" AND privacy"
-   ],
-   "status": 4,
-   "status_label": "Passed / Signed",
-   "on_floor": true,
-   "status_date": "2026-06-26",
-   "session": "104th General Assembly",
-   "legiscan_url": "https://legiscan.com/IL/bill/SB2713/2025"
-  },
-  {
-   "bill_id": 1906535,
-   "state": "IL",
-   "number": "HB0576",
-   "title": "GOVERNMENT-TECH",
-   "change_hash": "057947d5f44c3bca7a58836f83c4cf2f",
-   "last_action": "Public Act . . . . . . . . . 104-0443",
-   "last_action_date": "2025-12-12",
-   "url": "https://www.ilga.gov/Legislation/BillStatus?DocNum=576&GAID=18&DocTypeID=HB&LegId=156254&SessionID=114",
-   "relevance": 96,
-   "queries": [
-    "\"health data\" AND privacy"
-   ],
-   "status": 4,
-   "status_label": "Passed / Signed",
-   "on_floor": true,
-   "status_date": "2025-12-12",
-   "session": "104th General Assembly",
-   "legiscan_url": "https://legiscan.com/IL/bill/HB0576/2025"
-  },
-  {
-   "bill_id": 2046632,
-   "state": "IL",
-   "number": "SB2715",
-   "title": "OPEN MTGS-STATEWIDE ASSOC",
-   "change_hash": "dc2312a58d24792e3432ffa09d8d34f3",
-   "last_action": "Added as Co-Sponsor Sen. David Koehler",
-   "last_action_date": "2026-11-18",
-   "url": "https://www.ilga.gov/Legislation/BillStatus?DocNum=2715&GAID=18&DocTypeID=SB&LegId=164394&SessionID=114",
-   "relevance": 95,
-   "queries": [
-    "\"health data\" AND privacy"
-   ],
-   "status": 3,
-   "status_label": "Enrolled",
-   "on_floor": true,
-   "status_date": "2026-11-18",
-   "session": "104th General Assembly",
-   "legiscan_url": "https://legiscan.com/IL/bill/SB2715/2025"
-  },
-  {
-   "bill_id": 2110938,
-   "state": "IL",
-   "number": "HB5511",
-   "title": "DIGITAL AGE ASSURANCE",
-   "change_hash": "7173fb4f11917423d28a70e31ef876b7",
-   "last_action": "Public Act . . . . . . . . . 104-0664",
-   "last_action_date": "2026-07-31",
-   "url": "https://www.ilga.gov/Legislation/BillStatus?DocNum=5511&GAID=18&DocTypeID=HB&LegId=167486&SessionID=114",
-   "relevance": 83,
-   "queries": [
-    "\"precise geolocation\" AND sale"
-   ],
-   "status": 4,
-   "status_label": "Passed / Signed",
-   "on_floor": true,
-   "status_date": "2026-07-31",
-   "session": "104th General Assembly",
-   "legiscan_url": "https://legiscan.com/IL/bill/HB5511/2025"
   },
   {
    "bill_id": 2071082,
@@ -1018,30 +938,6 @@
    "legiscan_url": "https://legiscan.com/MA/bill/S2619/2025"
   },
   {
-   "bill_id": 1908910,
-   "state": "PA",
-   "number": "HB78",
-   "title": "Providing for consumer data privacy, for duties of controllers and for duties of processors; and imposing penalties.",
-   "change_hash": "7759d97252cc98d21aa62f5d275eaca3",
-   "last_action": "Removed from table",
-   "last_action_date": "2026-10-06",
-   "url": "https://www.palegis.us/legislation/bills/2025/hb78",
-   "relevance": 99,
-   "queries": [
-    "\"health information\" AND privacy",
-    "\"consumer data privacy\"",
-    "\"personal data\" AND controller AND processor",
-    "\"sensitive data\" AND sale",
-    "\"precise geolocation\" AND sale"
-   ],
-   "status": 2,
-   "status_label": "Passed one chamber",
-   "on_floor": true,
-   "status_date": "2025-10-01",
-   "session": "2025-2026 Regular Session",
-   "legiscan_url": "https://legiscan.com/PA/bill/HB78/2025"
-  },
-  {
    "bill_id": 2106939,
    "state": "MD",
    "number": "SB564",
@@ -1146,26 +1042,6 @@
    "status_date": "2025-04-21",
    "session": "2025-2026 Regular Session",
    "legiscan_url": "https://legiscan.com/CA/bill/AB322/2025"
-  },
-  {
-   "bill_id": 2034601,
-   "state": "PA",
-   "number": "HB1530",
-   "title": "Providing for duties of direct-to-consumer genetic testing companies and for prohibition on disclosure of genetic data of consumers; and imposing civil penalties.",
-   "change_hash": "555cfa2f9978154381a34cec2373bc42",
-   "last_action": "Referred to Consumer Protection & Professional Licensure",
-   "last_action_date": "2025-12-22",
-   "url": "https://www.palegis.us/legislation/bills/2025/hb1530",
-   "relevance": 98,
-   "queries": [
-    "\"health information\" AND privacy"
-   ],
-   "status": 2,
-   "status_label": "Passed one chamber",
-   "on_floor": true,
-   "status_date": "2025-12-16",
-   "session": "2025-2026 Regular Session",
-   "legiscan_url": "https://legiscan.com/PA/bill/HB1530/2025"
   },
   {
    "bill_id": 2076393,
@@ -1372,10 +1248,11 @@
    ],
    "status": 4,
    "status_label": "Passed / Signed",
-   "on_floor": true,
+   "on_floor": false,
    "status_date": "2025-12-12",
    "session": "104th General Assembly",
-   "legiscan_url": "https://legiscan.com/IL/bill/HB0576/2025"
+   "legiscan_url": "https://legiscan.com/IL/bill/HB0576/2025",
+   "excluded": "off-topic (not privacy / health data); manual review"
   },
   "1908910": {
    "bill_id": 1908910,
@@ -1396,10 +1273,11 @@
    ],
    "status": 2,
    "status_label": "Passed one chamber",
-   "on_floor": true,
+   "on_floor": false,
    "status_date": "2025-10-01",
    "session": "2025-2026 Regular Session",
-   "legiscan_url": "https://legiscan.com/PA/bill/HB78/2025"
+   "legiscan_url": "https://legiscan.com/PA/bill/HB78/2025",
+   "excluded": "died at session end (PA session ended Nov 30, 2026); manual review"
   },
   "1916451": {
    "bill_id": 1916451,
@@ -3517,10 +3395,11 @@
    ],
    "status": 2,
    "status_label": "Passed one chamber",
-   "on_floor": true,
+   "on_floor": false,
    "status_date": "2025-12-16",
    "session": "2025-2026 Regular Session",
-   "legiscan_url": "https://legiscan.com/PA/bill/HB1530/2025"
+   "legiscan_url": "https://legiscan.com/PA/bill/HB1530/2025",
+   "excluded": "died at session end (PA session ended Nov 30, 2026); manual review"
   },
   "2035124": {
    "bill_id": 2035124,
@@ -3694,10 +3573,11 @@
    ],
    "status": 4,
    "status_label": "Passed / Signed",
-   "on_floor": true,
+   "on_floor": false,
    "status_date": "2026-06-26",
    "session": "104th General Assembly",
-   "legiscan_url": "https://legiscan.com/IL/bill/SB2713/2025"
+   "legiscan_url": "https://legiscan.com/IL/bill/SB2713/2025",
+   "excluded": "off-topic (not privacy / health data); manual review"
   },
   "2046416": {
    "bill_id": 2046416,
@@ -3734,10 +3614,11 @@
    ],
    "status": 3,
    "status_label": "Enrolled",
-   "on_floor": true,
+   "on_floor": false,
    "status_date": "2026-11-18",
    "session": "104th General Assembly",
-   "legiscan_url": "https://legiscan.com/IL/bill/SB2715/2025"
+   "legiscan_url": "https://legiscan.com/IL/bill/SB2715/2025",
+   "excluded": "off-topic (not privacy / health data); manual review"
   },
   "2048174": {
    "bill_id": 2048174,
@@ -6097,10 +5978,11 @@
    ],
    "status": 4,
    "status_label": "Passed / Signed",
-   "on_floor": true,
+   "on_floor": false,
    "status_date": "2026-07-31",
    "session": "104th General Assembly",
-   "legiscan_url": "https://legiscan.com/IL/bill/HB5511/2025"
+   "legiscan_url": "https://legiscan.com/IL/bill/HB5511/2025",
+   "excluded": "off-topic (not privacy / health data); manual review"
   },
   "2111106": {
    "bill_id": 2111106,
