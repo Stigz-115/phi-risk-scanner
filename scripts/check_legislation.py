@@ -62,7 +62,8 @@ STATUS = {0: "Pre-filed", 1: "Introduced", 2: "Passed one chamber", 3: "Enrolled
           4: "Passed / Signed", 5: "Vetoed", 6: "Failed"}
 HIGH_PRIORITY_STATUS = {3, 4, 5}
 FLOOR_STATUS = {2, 3, 4, 5}      # passed a chamber, enrolled, signed, or vetoed
-COMMITTEE_REPORT_PASS = 10       # LegiScan progress event: reported out of committee
+# LegiScan progress events: 9 Refer, 10 Report Pass, 11 Report DNP
+COMMITTEE_REFER, COMMITTEE_REPORT_PASS, COMMITTEE_REPORT_DNP = 9, 10, 11
 
 
 class LegiScanError(RuntimeError):
@@ -125,8 +126,15 @@ def search_all(key: str) -> dict[int, dict]:
 def enrich(key: str, bill: dict) -> dict:
     b = call("getBill", key, id=bill["bill_id"])["bill"]
     status = int(b.get("status", 0) or 0)
-    events = {int(e.get("event", 0) or 0) for e in b.get("progress") or []}
-    reported = COMMITTEE_REPORT_PASS in events
+    # Out of committee only if the latest committee event is a favorable report
+    # (a later re-referral or do-not-pass sends it back).
+    reported = False
+    for e in sorted(b.get("progress") or [], key=lambda e: e.get("date") or ""):
+        ev = int(e.get("event", 0) or 0)
+        if ev == COMMITTEE_REPORT_PASS:
+            reported = True
+        elif ev in (COMMITTEE_REFER, COMMITTEE_REPORT_DNP):
+            reported = False
     on_floor = status in FLOOR_STATUS or (status == 1 and reported)
     label = STATUS.get(status, str(status))
     if status == 1 and reported:
@@ -243,20 +251,25 @@ def main() -> int:
         enrich(key, hit)
         detail_calls += 1
         known[bid] = hit
-        if hit["on_floor"]:
+        # report floor-level bills, and tracked bills that just dropped off the floor (e.g. failed)
+        if hit["on_floor"] or (prev and prev.get("on_floor")):
             changed.append(hit)
 
     floor_bills = {k: v for k, v in known.items() if v.get("on_floor")}
     _set_output("changed", str(len(changed)))
-    if not changed:
-        print(f"No floor-level bill moved ({len(floor_bills)} tracked; {detail_calls} detail calls). "
-              "Nothing written.")
-        return 0
-
     changed.sort(key=lambda b: priority(b, state_laws))
     prev_floor = {k for k, v in previous.items() if v.get("on_floor")}
     removed = len(prev_floor - {str(b) for b in floor_bills})
     now = datetime.now(timezone.utc)
+
+    # The report is always written (the workflow's PR step reads it as the PR body);
+    # the data file only when something moved, so a quiet month leaves no diff and no PR.
+    report = render_report(changed, removed, len(floor_bills), state_laws, last_reviewed, now.strftime("%B %Y"))
+    Path(args.report).write_text(report, encoding="utf-8")
+    if not changed:
+        print(f"No floor-level bill moved ({len(floor_bills)} tracked; {detail_calls} detail calls). "
+              "Data file not written.")
+        return 0
 
     snapshot = {
         "generated_at": now.isoformat(timespec="seconds"),
@@ -269,9 +282,6 @@ def main() -> int:
         "bills": {str(k): v for k, v in sorted(known.items())},
     }
     WATCH_PATH.write_text(json.dumps(snapshot, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-
-    report = render_report(changed, removed, len(floor_bills), state_laws, last_reviewed, now.strftime("%B %Y"))
-    Path(args.report).write_text(report, encoding="utf-8")
     print(f"Tracked {len(floor_bills)} floor-level bills; {len(changed)} new/changed; "
           f"{detail_calls} detail calls.")
     return 0
