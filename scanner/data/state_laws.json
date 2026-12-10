@@ -66,7 +66,7 @@
     "IL": {"name": "Illinois", "law": "No comprehensive law; BIPA & GIPA (biometric / genetic)", "status": "none", "enacted": "2008 (BIPA)", "effective": "Active",
       "health_specificity": 1, "private_right": 2, "enforcement": 2, "penalty_exposure": 3, "tracker_coverage": 1,
       "penalty": "BIPA statutory damages per violation", "hipaa_exemption": "N/A",
-      "summary": "No comprehensive privacy law, but biometric and genetic statutes give individuals a right to sue. Healthcare pixel suits here (e.g., Advocate Aurora, $12.225M) have relied on the federal Wiretap Act.",
+      "summary": "No comprehensive privacy law, but biometric and genetic statutes give individuals a right to sue. Healthcare pixel suits here (e.g., Advocate Aurora, $12.225M) have relied on the federal Wiretap Act. A comprehensive privacy bill (SB 340) passed the Senate 54-3 in May 2026 but was sent back to House Rules on May 31 without a House vote.",
       "key_risk": "Class-action exposure rather than regulator action.",
       "freshpaint_help": "Removing third-party pixels from patient journeys eliminates the disclosure that wiretap class actions are built on.",
       "sources": ["https://privacymatters.dlapiper.com/2026/03/u-s-privacy-laws-legislative-update/"]},
