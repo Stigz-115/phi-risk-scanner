@@ -50,6 +50,7 @@ API = "https://api.legiscan.com/"
 QUERIES = [
     '"consumer health data"',
     '"health data" AND privacy',
+    '"health information" AND privacy',
     '"consumer data privacy"',
     '"personal data" AND controller AND processor',
     'geofence OR geofencing',
@@ -69,6 +70,17 @@ TITLE_TOPICS = re.compile(
     r"|tracking|pixel|data broker|biometric|genetic|reproductive health|data protection|surveillance|cookie",
     re.I,
 )
+# Illinois bills carry terse catch-line titles in LegiScan (e.g. "CIVIL LAW-TECH"), so the
+# title test would drop real privacy bills there.
+NO_TITLE_FILTER_STATES = {"IL"}
+# Some legislatures' committee reports are not coded as LegiScan progress event 10;
+# fall back to the action history text.
+FLOOR_ACTION = re.compile(
+    r"reported (favorabl|with (a )?(favorable|do pass)|out of committee|do pass)|committee of the whole"
+    r"|third reading|placed on (the )?(order of )?(calendar|third)",
+    re.I,
+)
+BACK_TO_COMMITTEE = re.compile(r"\b(re-?)?referr?ed to (the )?(com|cmte)|re-?committed|rule 19", re.I)
 RESOLUTION_NUMBER = re.compile(r"^(?:[HSAL]|P)?[JC]?R\s*\d", re.I)   # HR, SR, HJR, SCR, PR, LR ...
 MIN_RELEVANCE = 60          # LegiScan relevance score, 0-100
 MAX_DETAIL_CALLS = 500      # cap getBill calls per run (free tier: 30,000/month)
@@ -111,6 +123,8 @@ def is_candidate(row: dict) -> bool:
         return False
     if RESOLUTION_NUMBER.match(str(row.get("bill_number", "")).strip()):
         return False
+    if row.get("state") in NO_TITLE_FILTER_STATES:
+        return True
     return bool(TITLE_TOPICS.search(row.get("title", "") or ""))
 
 
@@ -161,6 +175,14 @@ def enrich(key: str, bill: dict) -> dict:
             reported = True
         elif ev in (COMMITTEE_REFER, COMMITTEE_REPORT_DNP):
             reported = False
+    if status == 1 and not reported:
+        # Fallback: the latest committee-related action in the history text.
+        for h in sorted(b.get("history") or [], key=lambda h: h.get("date") or ""):
+            action = h.get("action", "") or ""
+            if FLOOR_ACTION.search(action):          # checked first: "referred to committee of the whole"
+                reported = True
+            elif BACK_TO_COMMITTEE.search(action):
+                reported = False
     on_floor = status in FLOOR_STATUS or (status == 1 and reported)
     label = STATUS.get(status, str(status))
     if status == 1 and reported:
