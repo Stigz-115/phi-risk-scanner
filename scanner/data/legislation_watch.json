@@ -2,7 +2,7 @@
  "generated_at": "2026-12-10T00:00:00+00:00",
  "source": "Manual review (no LegiScan API key yet); same filter as scripts/check_legislation.py",
  "filter": "on the floor or passed (passed a chamber, or reported out of committee)",
- "total_tracked": 8,
+ "total_tracked": 7,
  "changed": [
   {
    "state": "DE",
@@ -46,17 +46,6 @@
    "last_action": "Passed Senate 54-3 on May 21; re-referred to House Rules Committee (stalled)",
    "url": "https://legiscan.com/IL/bill/SB0340/2025",
    "legiscan_url": "https://legiscan.com/IL/bill/SB0340/2025",
-   "on_floor": true
-  },
-  {
-   "state": "PA",
-   "number": "HB 78",
-   "title": "Consumer Data Privacy Act",
-   "status_label": "Passed one chamber",
-   "last_action_date": "2025-10-01",
-   "last_action": "Passed House; awaiting Senate action",
-   "url": "https://www.ailawsbystate.com/law/PA/hb78-providing-for-consumer-data-privacy-for-duties-of-controllers-and-for",
-   "legiscan_url": "https://www.ailawsbystate.com/law/PA/hb78-providing-for-consumer-data-privacy-for-duties-of-controllers-and-for",
    "on_floor": true
   },
   {
