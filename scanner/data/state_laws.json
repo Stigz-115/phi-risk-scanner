@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "last_reviewed": "2026-10-20",
+    "last_reviewed": "2026-12-10",
     "reviewed_by": "Freshpaint sales enablement (research-assisted)",
     "scale": {
       "health_specificity": "0 none · 1 general sensitive data · 2 health data is sensitive w/ opt-in · 3 standalone consumer health data law",
@@ -46,13 +46,13 @@
       "key_risk": "Any business processing health data is now in scope regardless of size.",
       "freshpaint_help": "Freshpaint keeps consumer health data out of ad pixels unless consent is recorded.",
       "sources": ["https://www.covingtonblogs.com/2025/06/26/connecticut-legislature-amends-its-privacy-statute/", "https://www.wilmerhale.com/en/insights/blogs/wilmerhale-privacy-and-cybersecurity-law/20260731-connecticut-amends-its-data-privacy-act-to-increase-data-protections"]},
-    "DE": {"name": "Delaware", "law": "Delaware Personal Data Privacy Act", "status": "in_effect", "enacted": "2023", "effective": "Jan 2025",
-      "health_specificity": 2, "private_right": 0, "enforcement": 1, "penalty_exposure": 2, "tracker_coverage": 2,
-      "penalty": "Up to $10,000 per violation; cure now discretionary", "hipaa_exemption": "Data-level",
-      "summary": "Low applicability threshold (35,000 residents). Health condition data is sensitive and requires opt-in.",
-      "key_risk": "No entity-level exemption, so hospital marketing data is covered.",
-      "freshpaint_help": "Consent-gated routing satisfies opt-in for sensitive health data.",
-      "sources": ["https://privacylawmap.com/blog/state-privacy-law-penalties-fines-guide"]},
+    "DE": {"name": "Delaware", "law": "Delaware Personal Data Privacy Act (amended by HB 380, 2026)", "status": "in_effect", "enacted": "2023; HB 380 signed Sep 2026", "effective": "Jan 2025; HB 380 amendments Jan 2027",
+      "health_specificity": 2, "private_right": 0, "enforcement": 1, "penalty_exposure": 2, "tracker_coverage": 3,
+      "penalty": "Up to $10,000 per violation; cure now discretionary", "hipaa_exemption": "Data-level (HB 380 adds a limited-data-set carve-out)",
+      "summary": "HB 380 (signed Sep 2026, effective Jan 2027) lowers the threshold from 35,000 to 10,000 Delaware consumers, adds medical treatment or status and inferences revealing sensitive traits to sensitive data, and allows selling sensitive data only when strictly necessary for a requested service, with prior notice, consent and a 5-year consent record. It also requires contracts and due diligence before disclosing data to third parties, including for targeted advertising.",
+      "key_risk": "From Jan 2027, ad pixels on health pages are third-party disclosures needing contracts, and passing health inferences to ad platforms is a sale that consent alone cannot justify.",
+      "freshpaint_help": "Freshpaint keeps health data and inferences out of ad pixels and records consent before any sensitive data is shared.",
+      "sources": ["https://fpf.org/blog/updating-the-delaware-personal-data-privacy-act-the-first-state-becomes-the-latest-to-get-a-privacy-refresh/", "https://www.hunton.com/privacy-and-cybersecurity-law-blog/delaware-expands-state-privacy-law", "https://privacylawmap.com/blog/state-privacy-law-penalties-fines-guide"]},
     "DC": {"name": "District of Columbia", "law": "None (Bill 26-0525 health data bill pending)", "status": "pending",
       "health_specificity": 0, "private_right": 0, "enforcement": 0, "penalty_exposure": 0, "tracker_coverage": 0,
       "summary": "A Personal Health Data Security bill is in committee. Federal HIPAA and FTC Act apply today.",
